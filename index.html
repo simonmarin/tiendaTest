@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Tutoriales</title>
+    <style>
+      /* --- ESTILOS BASE PARA CELULAR --- */
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f4f6f9;
+        margin: 0;
+        padding: 15px;
+        color: #333;
+        scroll-behavior: smooth; /* Hace que el scroll al subir sea suave */
+      }
+      
+      header {
+        background-color: #4285f4; /* Azul Google */
+        color: white;
+        padding: 20px;
+        text-align: center;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      }
+      
+      header h1 { margin: 0; font-size: 1.5rem; }
+      header p { margin: 5px 0 0 0; font-size: 0.9rem; opacity: 0.9; }
+
+      .contenedor-secciones {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        padding-bottom: 60px; /* Espacio para que el botón flotante no tape contenido */
+      }
+
+      /* --- VISTA INICIAL: TARJETAS DEL MENÚ --- */
+      .tarjeta-menu {
+        background-color: white;
+        border-radius: 12px;
+        padding: 15px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        border-left: 5px solid #4285f4;
+      }
+      .tarjeta-menu h2 { margin: 0 0 8px 0; font-size: 1.2rem; color: #1a73e8; }
+      .tarjeta-menu p { margin: 0 0 12px 0; font-size: 0.95rem; color: #5f6368; }
+
+      /* --- VISTA INTERNA: SECCIONES DE TUTORIALES (Ocultas al inicio) --- */
+      .seccion-tutorial {
+        display: none; /* Se activa con JavaScript */
+        background-color: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        border-left: 5px solid #34a853;
+      }
+      .seccion-tutorial h2 {
+        margin: 0 0 15px 0;
+        font-size: 1.3rem;
+        color: #1a73e8;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+      }
+
+      /* --- BOTONES --- */
+      .btn-accion {
+        display: inline-block;
+        background-color: #1a73e8;
+        color: white;
+        text-decoration: none;
+        padding: 12px;
+        border-radius: 8px;
+        font-weight: bold;
+        font-size: 0.95rem;
+        text-align: center;
+        width: 100%;
+        box-sizing: border-box;
+        border: none;
+        cursor: pointer;
+      }
+      .btn-accion:active { background-color: #1557b0; }
+
+      .btn-regresar {
+        background-color: #5f6368;
+        margin-bottom: 15px;
+      }
+      .btn-regresar:active { background-color: #3c4043; }
+
+      /* --- ELEMENTOS DEL TUTORIAL --- */
+      .lista-pasos { list-style-type: none; padding: 0; margin: 0; counter-reset: step-counter; }
+      .lista-pasos li {
+        position: relative;
+        padding-left: 35px;
+        margin-bottom: 18px;
+        font-size: 1rem;
+        line-height: 1.5;
+      }
+      .lista-pasos li::before {
+        content: counter(step-counter);
+        counter-increment: step-counter;
+        position: absolute; left: 0; top: 2px;
+        background-color: #34a853; color: white;
+        font-weight: bold; font-size: 0.85rem;
+        width: 22px; height: 22px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .control-btn {
+        background-color: #e8eaed; border: 1px solid #dadce0;
+        border-radius: 6px; padding: 2px 6px;
+        font-weight: bold; font-size: 0.9rem; color: #202124; display: inline-block;
+      }
+      .pantalla-txt { color: #c5221f; font-weight: bold; }
+
+      /* --- 📭 BOTÓN FLOTANTE (EVITAR LA FATIGA) --- */
+      .btn-subir {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background-color: #ea4335; /* Rojo Google llamativo */
+        color: white;
+        padding: 12px 20px; /* Le da forma de botón alargado */
+        border-radius: 8px; /* Bordes suavemente redondeados */
+        font-family: sans-serif;
+        font-weight: bold;
+        font-size: 1rem;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        border: none;
+        cursor: pointer;
+        z-index: 100;
+        opacity: 0; /* Oculto al inicio */
+        transition: opacity 0.3s;
+      }
+      .btn-subir:active { background-color: #c5221f; }
+
+      /* Estilo base para imitar los botones del control LG */
+.control-btn-real {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #333333; /* Gris oscuro del control */
+  color: #ffffff !important; /* Forzar texto e iconos en blanco */
+  border: 1px solid #444444;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: bold;
+  text-transform: uppercase;
+  box-shadow: inset 0 1px 3px rgba(255,255,255,0.2), 0 2px 4px rgba(0,0,0,0.4);
+  vertical-align: middle;
+}
+
+/* Botón de Encendido (Power) */
+.btn-power {
+  width: 26px;
+  height: 26px;
+  background-color: #d32f2f !important; /* Rojo */
+  border-radius: 50%;
+  color: white !important;
+  font-size: 14px;
+}
+
+/* Botones normales o de Inputs (Forma rectangular/ovalada suave) */
+.btn-rect {
+  padding: 4px 10px;
+  border-radius: 6px;
+  min-width: 35px;
+}
+
+/* El botón de Entrada / Dispositivos Conectados (Icono de cable/enchufe o flecha) */
+.btn-input {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background-color: #333333;
+  font-size: 13px;
+}
+
+/* Los botones de dirección (Flechas limpias) "▲ ▼ ◀ ▶" */
+.btn-arrow {
+  width: 32px;
+  height: 24px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+/* El botón OK ovalado vertical de LG */
+.btn-ok-lg {
+  width: 34px;
+  height: 42px;
+  border-radius: 14px / 18px; /* Hace el óvalo vertical */
+  font-size: 12px;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.btn-negro {
+  background-color: #000000;
+  color: #ffffff; /* Color del texto del botón */
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px; /* Espacio entre el emoji y el texto */
+}
+
+.emoji-blanco {
+  /* Convierte el negro en blanco aumentando el brillo e invirtiendo colores */
+  filter: invert(1) brightness(2); 
+}
+
+    </style>
+  </head>
+  <body>
+
+    <header id="inicio-pagina">
+      <h1>Tutoriales</h1>
+      <p>Aquí las guías paso a paso</p>
+    </header>
+
+    <main class="contenedor-secciones">
+      
+      <div id="vista-menu" class="contenedor-secciones">
+        
+        <div class="tarjeta-menu">
+          <h2>Poner película en el televisor</h2>
+          <p>Guía para reproducir películas desde la memoria USB en la TV LG.</p>
+          <button class="btn-accion" onclick="mostrarTutorial('tutorial-tv')">Ver Tutorial</button>
+        </div>
+<!--
+        <div class="tarjeta-menu">
+          <h2>Conectar el celular al Wi-Fi</h2>
+          <p>Paso a paso para activar el internet inalámbrico si se desconectó.</p>
+          <button class="btn-accion" onclick="mostrarTutorial('tutorial-wifi')">Ver Tutorial</button>
+        </div>
+-->
+      </div>
+
+
+      <div id="tutorial-tv" class="seccion-tutorial">
+        <button class="btn-accion btn-regresar" onclick="volverAlMenu()">⬅️ Volver al Menú</button>
+        
+        <h2>Poner película en el televisor</h2>
+<div class="control-map-container" style="max-width: 260px; margin: 20px auto; background: #222; padding: 15px; border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.5);">
+  <p style="color: #aaa; text-align: center; font-size: 12px; margin-top: 0;"></p>
+  
+  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; justify-items: center; align-items: center;">
+    <span></span>
+    <span class="control-btn-real btn-arrow">▲</span>
+    <span></span>
+    
+    <span class="control-btn-real btn-arrow">◀</span>
+    <span class="control-btn-real btn-arrow">OK<span style="font-size:8px;"></span></span>
+    <span class="control-btn-real btn-arrow">▶</span>
+    
+    <div></div> <span class="control-btn-real btn-arrow">▼</span>
+    <div></div> </div>
+</div>
+<!--
+<button class="btn-negro">
+  <span class="emoji-blanco">🔌</span> Conectar
+</button>-->
+
+        <ol class="lista-pasos">
+          <li>
+    Presionar el botón de entradas 
+    <span class="control-btn-real btn-input"><span class="emoji-blanco">🔌</span></span></span> 
+    </span><br>Segunda fila último botón a al derecha.
+  </li>
+          
+          <li>
+    Presionar el botón derecha 
+    <!--<span class="control-btn-real btn-arrow">▲</span> o 
+    <span class="control-btn-real btn-arrow">▼</span> --> 
+    <span class="control-btn-real btn-arrow">▶</span>
+     hasta <span class="pantalla-txt">"USB"</span>.
+  </li>
+
+          <li>
+    Presionar el botón en el centro
+    <span class="control-btn-real btn-arrow">OK<span style="font-size:8px;"></span></span>.
+  </li>
+
+          <li>
+    Moverse hacia la derecha  
+    <span class="control-btn-real btn-arrow">▶</span> 
+    hasta <span class="pantalla-txt">"RESERVADO"</span>.
+  </li>
+
+  <li>
+    Presionar el botón en el centro
+    <span class="control-btn-real btn-arrow">OK<span style="font-size:8px;"></span></span>.
+  </li>
+  
+  <li>
+    Moverse hacia la derecha  
+    <span class="control-btn-real btn-arrow">▶</span> 
+    hasta <span class="pantalla-txt">"Peliculas"</span>.
+  </li>
+
+  <li>
+    Presionar el botón en el centro
+    <span class="control-btn-real btn-arrow">OK<span style="font-size:8px;"></span></span>.
+  </li>
+
+          <li>
+    Moverse hacia la derecha  
+    <span class="control-btn-real btn-arrow">▶</span> 
+    hasta <span class="pantalla-txt">"1_Avatar_1"</span>
+    o hasta las demás películas.
+  </li>
+
+  <li>
+    Presionar el botón en el centro
+    <span class="control-btn-real btn-arrow">OK<span style="font-size:8px;"></span></span>.
+  </li>
+
+
+        <h3>Para mirar la TV normal, APAGAR <span class="control-btn-real btn-power" style="display:inline-flex; margin: 0 4px;">  ◯ <span style="font-size:8px;"></span></span>  y volver a encender.</h3>
+      </div>
+
+
+
+<!--
+      <div id="tutorial-wifi" class="seccion-tutorial">
+        <button class="btn-accion btn-regresar" onclick="volverAlMenu()">⬅️ Volver al Menú</button>
+        
+        <h2>Conectar el celular al Wi-Fi</h2>
+        <ol class="lista-pasos">
+          <li>Deslizar el dedo desde la parte de arriba de la pantalla hacia abajo para abrir las herramientas rápidas.</li>
+          <li>Buscar el icono que parece una <span class="control-btn">Antena o Abanico 📶</span> y dejarlo presionado por 2 segundos.</li>
+          <li>Verificar que el interruptor principal esté activado (en color azul).</li>
+          <li>Tocar el nombre de la red de la casa.</li>
+          <li>Si pide contraseña, ingresarla con cuidado respetando mayúsculas y presionar <span class="pantalla-txt">Conectar</span>.</li>
+        </ol>
+      </div>
+-->
+    </main>
+
+    <button id="flecha-subir" class="btn-subir" onclick="subirArriba()"> SUBIR<!--⬆️--></button>
+
+
+    <script>
+      // Función para entrar a un tutorial específico
+      function mostrarTutorial(idTutorial) {
+        // Ocultamos el menú principal
+        document.getElementById('vista-menu').style.display = 'none';
+        // Mostramos el tutorial solicitado
+        document.getElementById(idTutorial).style.display = 'block';
+        // Subimos automáticamente al inicio por si el scroll se quedó abajo
+        window.scrollTo(0, 0);
+      }
+
+      // Función para salir del tutorial y volver a la lista principal
+      function volverAlMenu() {
+        // Buscamos todos los tutoriales y los ocultamos
+        var tutoriales = document.getElementsByClassName('seccion-tutorial');
+        for (var i = 0; i < tutoriales.length; i++) {
+          tutoriales[i].style.display = 'none';
+        }
+        // Volvemos a mostrar el menú principal
+        document.getElementById('vista-menu').style.display = 'flex';
+        window.scrollTo(0, 0);
+      }
+
+      // Función del botón flotante para ir arriba
+      function subirArriba() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Control de visibilidad del botón flotante (solo aparece si bajas en la pantalla)
+      window.onscroll = function() {
+        var boton = document.getElementById("flecha-subir");
+        // Si el usuario baja más de 200 píxeles, aparece el botón. Si no, se oculta.
+        if (document.body.scrollTop > 200 || document.documentElement.scrollTop > 200) {
+          boton.style.opacity = "1";
+        } else {
+          boton.style.opacity = "0";
+        }
+      };
+    </script>
+
+  </body>
+</html>
